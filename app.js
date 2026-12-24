@@ -1,7 +1,37 @@
 (() => {
   const STORAGE_KEY = "gemini_notebook_immersive_teacher_v1";
   const CUSTOM_PRESETS_KEY = "gemini_notebook_immersive_custom_presets_v1";
+  const THEME_KEY = "gemini_notebook_immersive_theme_v1";
   const MAX_CHARS = 10000;
+
+  const PRESET_CATEGORY_MAP = {
+    "explain-new": "teach",
+    "quick-review": "teach",
+    "maturita": "teach",
+    "lab-protocol": "teach",
+    "compare-show": "teach",
+    "synthesis-panel": "teach",
+    "flipped-prep": "teach",
+    "news-briefing": "story",
+    "documentary": "story",
+    "debate": "story",
+    "tour": "story",
+    "interview": "story",
+    "courtroom": "story",
+    "time-travel": "story",
+    "book-club": "story",
+    "ethics-dilemma": "story",
+    "mystery": "games",
+    "trivia": "games",
+    "escape-room": "games",
+    "myths-vs-facts": "games",
+    "language-lesson": "lang",
+    "primary-story": "support",
+    "study-coach": "support",
+    "parents-brief": "support",
+  };
+
+  let activePresetCategory = "all";
 
   const DEFAULT_STATE = {
     presetId: "explain-new",
@@ -359,14 +389,42 @@
     });
   }
 
+  function renderPresetFilters() {
+    const wrap = $("presetFilters");
+    if (!wrap || !window.PRESET_CATEGORIES) return;
+    wrap.innerHTML = "";
+    window.PRESET_CATEGORIES.forEach((cat) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "filter-pill" + (activePresetCategory === cat.id ? " active" : "");
+      btn.textContent = cat.label;
+      btn.addEventListener("click", () => {
+        activePresetCategory = cat.id;
+        renderPresetFilters();
+        renderPresets();
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
   function renderPresets() {
     const grid = $("presetGrid");
     grid.innerHTML = "";
-    window.TEACHER_PRESETS.forEach((preset) => {
+    const list = window.TEACHER_PRESETS.filter((preset) => {
+      if (activePresetCategory === "all") return true;
+      return (PRESET_CATEGORY_MAP[preset.id] || "teach") === activePresetCategory;
+    });
+    list.forEach((preset) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "preset-btn" + (state.presetId === preset.id ? " active" : "");
-      btn.innerHTML = `<span class="preset-title">${preset.icon} ${preset.title}</span><span class="preset-desc">${preset.desc}</span>`;
+      btn.innerHTML = `
+        <span class="preset-icon" aria-hidden="true">${preset.icon}</span>
+        <span class="preset-body">
+          <span class="preset-title">${preset.title}</span>
+          <span class="preset-desc">${preset.desc}</span>
+        </span>
+      `;
       btn.addEventListener("click", () => {
         applyPreset(preset);
       });
@@ -880,6 +938,16 @@
     counter.textContent = `${len.toLocaleString("cs-CZ")} / ${MAX_CHARS.toLocaleString("cs-CZ")} znaků (EN)`;
     counter.classList.toggle("over", len > MAX_CHARS);
 
+    const fill = $("charBarFill");
+    if (fill) {
+      const pct = Math.min(100, Math.round((len / MAX_CHARS) * 100));
+      fill.style.width = `${pct}%`;
+      fill.classList.toggle("warn", len > MAX_CHARS * 0.8 && len <= MAX_CHARS);
+      fill.classList.toggle("over", len > MAX_CHARS);
+    }
+
+    renderTimeline();
+
     const lang = LANG_MAP[state.spokenLang] || LANG_MAP.cs;
     $("recSpokenLangLabel").textContent = lang.csAcc;
     $("checkLang").textContent = lang.cs;
@@ -887,12 +955,56 @@
 
     $("langExtras").classList.toggle("hidden", state.spokenLang === "cs");
 
+    renderPresetFilters();
     renderPresets();
     renderCustomPresets();
     renderGoalRecommendations();
     renderChipSummary();
     renderActiveFixes();
     updateViewTabs();
+  }
+
+  function renderTimeline() {
+    const d = Number(state.duration) || 10;
+    $("timelineDurationLabel").textContent = `${d} min`;
+    let segments;
+    if (d <= 5) {
+      segments = [
+        { label: "Úvod (0,5 min)", pct: 10, cls: "tl-intro", color: "#6366f1" },
+        { label: "Hlavní jádro (3,5 min)", pct: 70, cls: "tl-core", color: "#0d9488" },
+        { label: "Shrnutí (1 min)", pct: 20, cls: "tl-outro", color: "#8b5cf6" },
+      ];
+    } else if (d <= 10) {
+      segments = [
+        { label: "Úvod (1,5 min)", pct: 15, cls: "tl-intro", color: "#6366f1" },
+        { label: "Hlavní body (6,5 min)", pct: 65, cls: "tl-core", color: "#0d9488" },
+        { label: "Závěr (2 min)", pct: 20, cls: "tl-outro", color: "#8b5cf6" },
+      ];
+    } else if (d <= 20) {
+      segments = [
+        { label: "Úvod (2 min)", pct: 10, cls: "tl-intro", color: "#6366f1" },
+        { label: "3–4 kapitoly (14 min)", pct: 70, cls: "tl-core", color: "#0d9488" },
+        { label: "Chyby (2 min)", pct: 10, cls: "tl-pitfalls", color: "#f59e0b" },
+        { label: "Shrnutí (2 min)", pct: 10, cls: "tl-outro", color: "#8b5cf6" },
+      ];
+    } else {
+      const core = d - 9;
+      segments = [
+        { label: "Úvod (3 min)", pct: Math.round((3 / d) * 100), cls: "tl-intro", color: "#6366f1" },
+        { label: `Hlavní části (${core} min)`, pct: Math.round((core / d) * 100), cls: "tl-core", color: "#0d9488" },
+        { label: "Souvislosti (3,5 min)", pct: Math.round((3.5 / d) * 100), cls: "tl-pitfalls", color: "#f59e0b" },
+        { label: "Závěr (2,5 min)", pct: Math.round((2.5 / d) * 100), cls: "tl-outro", color: "#8b5cf6" },
+      ];
+    }
+
+    const track = $("timelineTrack");
+    const legend = $("timelineLegend");
+    track.innerHTML = segments
+      .map((s) => `<div class="tl-seg ${s.cls}" style="width:${s.pct}%" title="${s.label}"></div>`)
+      .join("");
+    legend.innerHTML = segments
+      .map((s) => `<span class="tl-legend-item"><span class="tl-dot" style="background:${s.color}"></span>${s.label}</span>`)
+      .join("");
   }
 
   function renderCustomPresets() {
@@ -1095,6 +1207,27 @@
       render();
       showToast("Nastavení obnoveno na výchozí hodnoty");
     });
+
+    const themeBtn = $("themeToggleBtn");
+    if (themeBtn) {
+      themeBtn.addEventListener("click", () => {
+        const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        applyTheme(next);
+        try {
+          localStorage.setItem(THEME_KEY, next);
+        } catch {
+          // ignore
+        }
+      });
+    }
+  }
+
+  function applyTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    const btn = $("themeToggleBtn");
+    if (btn) {
+      btn.textContent = theme === "dark" ? "☀️ Světlý režim" : "🌙 Tmavý režim";
+    }
   }
 
   function copyText(text, successMsg) {
@@ -1158,6 +1291,11 @@
   }
 
   // Init
+  try {
+    applyTheme(localStorage.getItem(THEME_KEY) || "light");
+  } catch {
+    applyTheme("light");
+  }
   populateSelect("chipMusic", window.TRY_OUT_OPTIONS.music, state.chipMusic);
   populateSelect("chipSpeed", window.TRY_OUT_OPTIONS.speed, state.chipSpeed);
   populateSelect("chipVoice", window.TRY_OUT_OPTIONS.voice, state.chipVoice);

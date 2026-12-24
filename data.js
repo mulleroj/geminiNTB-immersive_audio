@@ -218,6 +218,16 @@ window.GOAL_CHIP_RECOMMENDATIONS = {
   },
 };
 
+// Kategorie pro filtrování 24 scénářů
+window.PRESET_CATEGORIES = [
+  { id: "all", label: "Vše (24)" },
+  { id: "teach", label: "Výklad & opakování" },
+  { id: "story", label: "Příběh & debata" },
+  { id: "games", label: "Hry & kvízy" },
+  { id: "lang", label: "Jazyky" },
+  { id: "support", label: "Podpora & dospělí" },
+];
+
 // Předvolby scénářů pro učitele
 window.TEACHER_PRESETS = [
   {

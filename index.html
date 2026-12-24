@@ -4,19 +4,33 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Generátor promptů pro Gemini Notebook – Immersive Audio (pro učitele)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="container topbar-inner">
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true">♪</div>
+        <div class="brand-mark" aria-hidden="true">
+          <svg class="eq-icon" viewBox="0 0 28 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect class="eq-bar b1" x="2" y="8" width="3.5" height="8" rx="1.75" fill="currentColor"/>
+            <rect class="eq-bar b2" x="8" y="4" width="3.5" height="16" rx="1.75" fill="currentColor"/>
+            <rect class="eq-bar b3" x="14" y="2" width="3.5" height="20" rx="1.75" fill="currentColor"/>
+            <rect class="eq-bar b4" x="20" y="6" width="3.5" height="12" rx="1.75" fill="currentColor"/>
+          </svg>
+        </div>
         <div>
-          <h1>Generátor pro Gemini Notebook · Immersive Audio</h1>
+          <div class="brand-title-row">
+            <h1>Generátor pro Gemini Notebook · Immersive Audio</h1>
+            <span class="studio-pill">Immersive Beta · Pro učitele</span>
+          </div>
           <p class="subtitle">Připravte žákům dokonalý zvukový pořad z vlastních podkladů během minuty</p>
         </div>
       </div>
       <div class="topbar-actions">
+        <button type="button" id="themeToggleBtn" class="btn btn-ghost" title="Přepnout světlý / tmavý režim">🌙 Tmavý režim</button>
         <button type="button" id="resetBtn" class="btn btn-ghost">↺ Obnovit výchozí</button>
       </div>
     </div>
@@ -34,6 +48,7 @@
             <p class="muted">Předvolba automaticky nastaví formát, role, tón, hudbu i strukturu. Vše pak můžete doladit.</p>
           </div>
         </div>
+        <div id="presetFilters" class="preset-filters" role="tablist" aria-label="Filtr scénářů"></div>
         <div id="presetGrid" class="preset-grid" role="list"></div>
 
         <!-- Vlastní uložené šablony učitele -->
@@ -407,7 +422,22 @@
               <button type="button" class="tab" data-view="cs" role="tab" aria-selected="false">🇨🇿 Český (ke kontrole)</button>
               <button type="button" class="tab" data-view="both" role="tab" aria-selected="false">Vedle sebe</button>
             </div>
-            <div class="char-counter" id="charCounter">0 / 10 000 znaků</div>
+            <div class="char-meter">
+              <div class="char-counter" id="charCounter">0 / 10 000 znaků</div>
+              <div class="char-bar-track" aria-hidden="true">
+                <div class="char-bar-fill" id="charBarFill"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Vizuální časová osa pořadu -->
+          <div class="timeline-card" aria-label="Rozvržení délky pořadu">
+            <div class="timeline-head">
+              <span class="timeline-title">Orientace stopáže</span>
+              <span id="timelineDurationLabel" class="timeline-total">10 min</span>
+            </div>
+            <div class="timeline-track" id="timelineTrack"></div>
+            <div class="timeline-legend" id="timelineLegend"></div>
           </div>
 
           <div id="promptEnWrap" class="prompt-block">
