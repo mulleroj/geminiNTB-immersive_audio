@@ -611,7 +611,21 @@
     enLines.push(`- Voice style: ${state.chipVoice}`);
     enLines.push(`- Tone: ${state.chipTone}`);
     enLines.push(`- Speed: ${state.chipSpeed}`);
-    enLines.push(`- Music: ${state.chipMusic}`);
+    const isNoMusic = state.chipMusic === "No music" || state.optAccessible;
+    const effectiveMusicEn = state.optAccessible ? "No music" : state.chipMusic;
+    const effectiveMusicCs = state.optAccessible ? "Bez hudby (No music)" : `${getOptionLabelCs("music", state.chipMusic)} (${state.chipMusic})`;
+
+    let effectiveSfxEn = sfx.en;
+    let effectiveSfxCs = sfx.cs;
+    if (state.optAccessible) {
+      effectiveSfxEn = "No background music or distracting sound effects (clean speech only for SEN / ADHD accessibility).";
+      effectiveSfxCs = "Bez hudby na pozadí a bez rušivých zvukových efektů (čisté mluvené slovo pro šetrný režim SVP / ADHD).";
+    } else if (state.chipMusic === "No music" && ["dividers", "ambient", "news"].includes(state.sfxStyle)) {
+      effectiveSfxEn = "No background music or musical stings; keep speech clean (use brief natural pauses between sections).";
+      effectiveSfxCs = "Bez hudby na pozadí a bez hudebních znělek; držet čisté mluvené slovo (kapitoly oddělit krátkou přirozenou pauzou).";
+    }
+
+    enLines.push(`- Music: ${effectiveMusicEn}`);
     enLines.push(`- Target duration: ~${state.duration} minutes`);
     if (state.customRoles.trim()) {
       enLines.push(`- Speaker roles & dynamics: ${state.customRoles.trim()}`);
@@ -625,11 +639,11 @@
       enLines.push(`- Speaking balance: ${balance.en}`);
     }
     const genre = MUSIC_GENRE_MAP[state.musicGenre];
-    if (genre && state.chipMusic === "Include music") {
+    if (genre && !isNoMusic) {
       enLines.push(`- Music style: ${genre.en}`);
     }
-    enLines.push(`- Sound design: ${sfx.en}`);
-    if (state.customSfx.trim()) {
+    enLines.push(`- Sound design: ${effectiveSfxEn}`);
+    if (state.customSfx.trim() && !state.optAccessible) {
       enLines.push(`- Specific sound effects (SFX): ${state.customSfx.trim()}`);
     }
 
@@ -740,7 +754,7 @@
     csLines.push(`- Styl hlasu: ${getOptionLabelCs("voice", state.chipVoice)} (${state.chipVoice})`);
     csLines.push(`- Tón: ${getOptionLabelCs("tone", state.chipTone)} (${state.chipTone})`);
     csLines.push(`- Rychlost: ${getOptionLabelCs("speed", state.chipSpeed)} (${state.chipSpeed})`);
-    csLines.push(`- Hudba: ${getOptionLabelCs("music", state.chipMusic)} (${state.chipMusic})`);
+    csLines.push(`- Hudba: ${effectiveMusicCs}`);
     csLines.push(`- Cílová délka: cca ${state.duration} minut`);
     if (state.customRoles.trim()) {
       csLines.push(`- Role a dynamika mluvčích: ${state.customRoles.trim()}`);
@@ -751,11 +765,11 @@
     if (balance) {
       csLines.push(`- Vyváženost řeči: ${balance.cs}`);
     }
-    if (genre && state.chipMusic === "Include music") {
+    if (genre && !isNoMusic) {
       csLines.push(`- Styl hudby: ${genre.cs}`);
     }
-    csLines.push(`- Zvukový design: ${sfx.cs}`);
-    if (state.customSfx.trim()) {
+    csLines.push(`- Zvukový design: ${effectiveSfxCs}`);
+    if (state.customSfx.trim() && !state.optAccessible) {
       csLines.push(`- Konkrétní zvukové efekty (SFX): ${state.customSfx.trim()}`);
     }
 
