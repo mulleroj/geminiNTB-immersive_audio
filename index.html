@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generátor promptů pro Gemini Notebook – Immersive Audio (pro učitele)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">♪</div>
+        <div>
+          <h1>Generátor pro Gemini Notebook · Immersive Audio</h1>
+          <p class="subtitle">Připravte žákům dokonalý zvukový pořad z vlastních podkladů během minuty</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="resetBtn" class="btn btn-ghost">↺ Obnovit výchozí</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container app-grid">
+    <!-- LEVÝ SLOUPEC: NASTAVENÍ -->
+    <section class="controls-col" aria-label="Nastavení promptu">
+      <!-- 1. PŘEDVOLBY SCÉNÁŘŮ -->
+      <div class="card">
+        <div class="card-head">
+          <span class="step-badge">1</span>
+          <div>
+            <h2>Vyberte scénář pro výuku</h2>
+            <p class="muted">Předvolba automaticky nastaví formát, role, tón, hudbu i strukturu. Vše pak můžete doladit.</p>
+          </div>
+        </div>
+        <div id="presetGrid" class="preset-grid" role="list"></div>
+
+        <!-- Vlastní uložené šablony učitele -->
+        <div class="custom-presets-box">
+          <div class="custom-presets-row">
+            <input id="customPresetName" type="text" placeholder="Uložit aktuální nastavení jako šablonu (např. Dějepis 8.B)" />
+            <button type="button" id="saveCustomPresetBtn" class="btn btn-secondary btn-sm">💾 Uložit šablonu</button>
+          </div>
+          <div id="customPresetsList" class="custom-presets-list hidden"></div>
+        </div>
+      </div>
+
+      <!-- 2. ZÁKLAD LEKCE -->
+      <div class="card">
+        <div class="card-head">
+          <span class="step-badge">2</span>
+          <div>
+            <h2>Základ lekce a cílová skupina</h2>
+            <p class="muted">Řekněte AI, pro koho a za jakým účelem audio vzniká.</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <label class="field field-full">
+            <span>Téma / název hodiny <small>(volitelné, ale velmi pomáhá)</small></span>
+            <input id="topic" type="text" placeholder="např. Fotosyntéza, Vznik Československa 1918, Past Simple…" />
+          </label>
+
+          <label class="field">
+            <span>Cílová skupina</span>
+            <select id="audience">
+              <option value="primary">1. stupeň ZŠ (6–11 let)</option>
+              <option value="lowerSec">2. stupeň ZŠ (11–15 let)</option>
+              <option value="highSchool" selected>Střední škola (15–19 let)</option>
+              <option value="university">Vysoká škola / odborné studium</option>
+              <option value="teachers">Učitelé / pedagogický sbor</option>
+              <option value="parents">Rodiče žáků</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Vstupní znalosti posluchače</span>
+            <select id="priorKnowledge">
+              <option value="none" selected>Úplný nováček (vysvětlit od nuly)</option>
+              <option value="basic">Základní povědomí (navázat na známé)</option>
+              <option value="advanced">Pokročilý (jít rovnou do hloubky)</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Didaktický cíl</span>
+            <select id="goal">
+              <option value="introduce" selected>Úvod a motivace k novému učivu</option>
+              <option value="explain">Srozumitelný výklad hlavních principů</option>
+              <option value="practice">Procvičování a aplikace na příkladech</option>
+              <option value="review">Opakování a upevnění před testem</option>
+              <option value="exam">Hloubková příprava na maturitu / zkoušku</option>
+              <option value="misconceptions">Odstranění častých chyb a mýtů</option>
+              <option value="compare">Porovnání pojmů, jevů nebo období</option>
+              <option value="critical">Kritické myšlení a debata</option>
+              <option value="inquiry">Badatelská výuka (řešení problému / záhady)</option>
+              <option value="storytelling">Příběhová rekonstrukce / kontext</option>
+              <option value="synthesis">Syntéza více zdrojů a závěry</option>
+              <option value="listening">Poslech s porozuměním (jazyky / literatura)</option>
+              <option value="flipped">Převrácená třída (domácí příprava)</option>
+              <option value="remediation">Doučování a podpora slabších žáků</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Cílová délka (nastavte i ve Studiu)</span>
+            <select id="duration">
+              <option value="5">5 minut (krátký vstup / opakování)</option>
+              <option value="10" selected>10 minut (ideál do hodiny)</option>
+              <option value="20">20 minut (důkladnější lekce)</option>
+              <option value="30">30 minut (hloubkový rozbor)</option>
+              <option value="40">40 minut (komplexní téma / maturita)</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Jazyk mluveného audia</span>
+            <select id="spokenLang">
+              <option value="cs" selected>Čeština</option>
+              <option value="en">Angličtina</option>
+              <option value="de">Němčina</option>
+              <option value="es">Španělština</option>
+              <option value="fr">Francouzština</option>
+              <option value="sk">Slovenština</option>
+              <option value="pl">Polština</option>
+              <option value="uk">Ukrajinština</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Oslovení posluchačů</span>
+            <select id="addressStyle">
+              <option value="informal" selected>Neformální (tykání / přátelské)</option>
+              <option value="formal">Formální (vykání / respektující)</option>
+              <option value="classPlural">Do třídy (vykání / množné číslo „představte si“)</option>
+            </select>
+          </label>
+
+          <div class="field field-full lang-extras" id="langExtras">
+            <div class="form-grid-inner">
+              <label class="field">
+                <span>Úroveň cizího jazyka (CEFR)</span>
+                <select id="cefr">
+                  <option value="">Bez omezení</option>
+                  <option value="A1">A1 – úplný začátečník</option>
+                  <option value="A2">A2 – mírně pokročilý</option>
+                  <option value="B1">B1 – středně pokročilý</option>
+                  <option value="B2">B2 – vyšší středně pokročilý</option>
+                  <option value="C1">C1 – pokročilý</option>
+                </select>
+              </label>
+              <label class="field checkbox-field inline-check">
+                <input id="bilingualHelp" type="checkbox" />
+                <span>Přidat krátké české shrnutí / vysvětlení těžších slov</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. PŘESNÉ VOLBY Z GEMINI NOTEBOOKU ("TRY OUT") -->
+      <div class="card">
+        <div class="card-head">
+          <span class="step-badge">3</span>
+          <div>
+            <h2>Nastavení štítků z pole Custom prompt</h2>
+            <p class="muted">Přesně odpovídá 6 nabídkám (<em>Try out</em>) v Gemini Notebooku. V závorce vidíte originální anglický název.</p>
+          </div>
+        </div>
+
+        <div class="goal-rec-bar" id="goalRecBar">
+          <div class="goal-rec-text">
+            <strong>Doporučení pro cíl: <span id="goalRecTitle"></span></strong>
+            <span id="goalRecReason" class="muted"></span>
+          </div>
+          <button type="button" id="applyGoalChipsBtn" class="btn btn-primary btn-sm">✨ Použít doporučené štítky</button>
+        </div>
+
+        <div class="form-grid">
+          <label class="field">
+            <span>🎵 Hudba (Music)</span>
+            <select id="chipMusic"></select>
+            <button type="button" class="chip-hint" data-chip="music" id="hintMusic"></button>
+          </label>
+
+          <label class="field">
+            <span>⏱️ Rychlost (Speed)</span>
+            <select id="chipSpeed"></select>
+            <button type="button" class="chip-hint" data-chip="speed" id="hintSpeed"></button>
+          </label>
+
+          <label class="field">
+            <span>🎙️ Hlas / styl projevu (Voice)</span>
+            <select id="chipVoice"></select>
+            <button type="button" class="chip-hint" data-chip="voice" id="hintVoice"></button>
+          </label>
+
+          <label class="field">
+            <span>🗂️ Formát (Format)</span>
+            <select id="chipFormat"></select>
+            <button type="button" class="chip-hint" data-chip="format" id="hintFormat"></button>
+          </label>
+
+          <label class="field">
+            <span>👥 Moderátoři / obsazení (Hosts)</span>
+            <select id="chipHosts"></select>
+            <button type="button" class="chip-hint" data-chip="hosts" id="hintHosts"></button>
+          </label>
+
+          <label class="field">
+            <span>🎭 Tón (Tone)</span>
+            <select id="chipTone"></select>
+            <button type="button" class="chip-hint" data-chip="tone" id="hintTone"></button>
+          </label>
+
+          <label class="field">
+            <span>Počet mluvčích (1–10)</span>
+            <input id="speakerCount" type="number" min="1" max="10" value="2" />
+          </label>
+
+          <label class="field">
+            <span>Styl hudby a zvukové efekty (SFX)</span>
+            <select id="sfxStyle">
+              <option value="none">Bez efektů (maximální soustředění)</option>
+              <option value="dividers" selected>Jemné znělky jen jako předěly kapitol</option>
+              <option value="ambient">Klidný ambientní podkres + jemné přechody</option>
+              <option value="rich">Bohatá filmová / dokumentární atmosféra a SFX</option>
+              <option value="news">Dynamické zpravodajské znělky</option>
+              <option value="historical">Dobová / historická atmosféra</option>
+            </select>
+          </label>
+
+          <label class="field field-full">
+            <span>Upřesnění rolí mluvčích <small>(volitelné – např. „učitel + zvědavý žák“ nebo akcent)</small></span>
+            <input id="customRoles" type="text" placeholder="např. Klidný vyučující + zvědavý žák, který pokládá otázky z praxe" />
+          </label>
+        </div>
+      </div>
+
+      <!-- 4. PRÁCE SE ZDROJI A DIDAKTICKÉ PRVKY -->
+      <div class="card">
+        <div class="card-head">
+          <span class="step-badge">4</span>
+          <div>
+            <h2>Práce se zdroji a aktivní poslech</h2>
+            <p class="muted">Nastavte, jak striktně se má pořad držet podkladů a jak zapojit žáky.</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <label class="field">
+            <span>Přísnost vůči zdrojům</span>
+            <select id="grounding">
+              <option value="strict" selected>Striktně jen nahrané zdroje (bez domýšlení)</option>
+              <option value="analogies">Zdroje + jednoduché analogie z běžného života</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Způsob zahájení (úvod)</span>
+            <select id="openingStyle">
+              <option value="direct" selected>Rovnou k věci (proč je téma důležité)</option>
+              <option value="story">Příběh / záhada / překvapivý fakt</option>
+              <option value="everyday">Situace z běžného života žáků</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Závěr pořadu</span>
+            <select id="closingStyle">
+              <option value="recap5" selected>Shrnutí v 5 jasných bodech</option>
+              <option value="quiz">Krátký ústní mini-kvíz (3 otázky)</option>
+              <option value="activity">Výzva k aktivitě / diskuzi ve třídě</option>
+              <option value="checklist">Rychlý tahák do sešitu / k testu</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Práce s čísly, vzorci a daty</span>
+            <select id="numbersMode">
+              <option value="balanced" selected>Uvádět jen klíčová čísla a vysvětlit jejich význam</option>
+              <option value="simple">Minimum čísel a dat, důraz na souvislosti</option>
+              <option value="exact">Přesně pracovat s daty, vzorci a fakty ze zdrojů</option>
+            </select>
+          </label>
+
+          <label class="field field-full">
+            <span>Klíčové pojmy, které musí zaznít <small>(oddělte čárkou)</small></span>
+            <input id="keyTerms" type="text" placeholder="např. chlorofyl, světelná fáze, ATP, průduchy" />
+          </label>
+
+          <label class="field">
+            <span>Na co se zvlášť zaměřit <small>(volitelné)</small></span>
+            <input id="focusNotes" type="text" placeholder="např. příčiny a důsledky, praktické využití" />
+          </label>
+
+          <label class="field">
+            <span>Co přeskočit / vynechat <small>(volitelné)</small></span>
+            <input id="avoidNotes" type="text" placeholder="např. administrativu, poznámky pod čarou, zdroje" />
+          </label>
+        </div>
+
+        <div class="checks-group">
+          <p class="checks-title">Prvky aktivního poslechu a kvality:</p>
+          <div class="checks-grid">
+            <label class="checkbox-field"><input type="checkbox" id="optAntiHype" checked /><span>Potlačit přehnané AI nadšení („úžasné!“, „mind-blowing“)</span></label>
+            <label class="checkbox-field"><input type="checkbox" id="optExamples" checked /><span>Konkrétní příklady pro každou hlavní myšlenku</span></label>
+            <label class="checkbox-field"><input type="checkbox" id="optMiniRecaps" checked /><span>Průběžné mini-rekapitulace („zapamatujte si…“)</span></label>
+            <label class="checkbox-field"><input type="checkbox" id="optCheckQuestions" /><span>Kontrolní otázky pro třídu</span></label>
+            <label class="checkbox-field"><input type="checkbox" id="optPauseCues" /><span>Pokyny pro zastavení nahrávky (pauza pro diskuzi)</span></label>
+            <label class="checkbox-field"><input type="checkbox" id="optMyths" /><span>Vyvracet časté chyby a mýty žáků</span></label>
+            <label class="checkbox-field"><input type="checkbox" id="optDefineTerms" checked /><span>Každý odborný pojem hned jednoduše vysvětlit</span></label>
+            <label class="checkbox-field"><input type="checkbox" id="optClearChapters" checked /><span>Jasně oddělit jednotlivé části/kapitoly</span></label>
+            <label class="checkbox-field"><input type="checkbox" id="optVerbatimQuotes" /><span>Zařazovat krátké doslovné citace ze zdrojů</span></label>
+            <label class="checkbox-field"><input type="checkbox" id="optAccessible" /><span>Šetrný režim pro žáky se SVP / ADHD (pauzy, bez překrývání)</span></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. POKROČILÉ NASTAVENÍ (PŘÍZVUK, HUDBA, SFX, OSNOVA, ZDROJ) -->
+      <details class="card advanced-card">
+        <summary class="advanced-summary">
+          <span class="step-badge">5</span>
+          <div class="advanced-summary-text">
+            <h2>Pokročilé nastavení (volitelné)</h2>
+            <p class="muted">Přízvuk, konkrétní žánr hudby a SFX, vyváženost mluvčích, vlastní osnova kapitol a hlavní zdroj.</p>
+          </div>
+          <span class="advanced-chevron" aria-hidden="true">▾</span>
+        </summary>
+
+        <div class="form-grid advanced-body">
+          <label class="field">
+            <span>Přízvuk / varianta jazyka (Accent)</span>
+            <select id="accent">
+              <option value="default" selected>Výchozí (přirozený standard)</option>
+              <option value="cs_standard">Čeština – spisovná, čistá výslovnost</option>
+              <option value="cs_conversational">Čeština – přirozená hovorová (ne knižní)</option>
+              <option value="en_uk">Angličtina – britský přízvuk (UK)</option>
+              <option value="en_us">Angličtina – americký přízvuk (US)</option>
+              <option value="en_au">Angličtina – australský přízvuk (AU)</option>
+              <option value="de_standard">Němčina – spisovná (Hochdeutsch)</option>
+              <option value="de_at">Němčina – rakouský přízvuk</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Vyváženost řeči mluvčích</span>
+            <select id="speakerBalance">
+              <option value="balanced" selected>Vyvážená diskuze (rovnoměrné vstupy)</option>
+              <option value="lead">Hlavní lektor + občasné otázky / reakce</option>
+              <option value="debate">Střídání protichůdných pohledů</option>
+              <option value="narrator_quotes">Hlavní vypravěč + krátké vstupy / citace</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Konkrétní žánr / nálada hudby</span>
+            <select id="musicGenre">
+              <option value="" selected>Podle zvoleného formátu (automaticky)</option>
+              <option value="piano">Klidný klavír / minimalistická instrumentálka</option>
+              <option value="lofi">Jemné lo-fi / studijní podkres</option>
+              <option value="orchestral">Filmová / orchestrální dokumentární hudba</option>
+              <option value="acoustic">Teplá akustická kytara</option>
+              <option value="tension">Napínavý vyšetřovací / záhadný podkres</option>
+              <option value="upbeat">Veselá a energická znělka</option>
+              <option value="electronic">Moderní jemná elektronika (technologie/věda)</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Konkrétní zvukové efekty (SFX) <small>(volitelné)</small></span>
+            <input id="customSfx" type="text" placeholder="např. šumění lesa, školní zvonek, déšť, psací stroj…" />
+          </label>
+
+          <label class="field field-full">
+            <span>Hlavní nahraný zdroj / dokument <small>(volitelné – název PDF nebo kapitoly)</small></span>
+            <input id="primarySource" type="text" placeholder="např. Učebnice_dejepis_kapitola_4.pdf" />
+          </label>
+
+          <label class="field field-full">
+            <span>Vlastní osnova kapitol <small>(jeden bod na řádek – ideální pro delší pořady 20–40 min)</small></span>
+            <textarea id="chapterOutline" rows="4" placeholder="1. Proč událost vznikla&#10;2. Hlavní průběh&#10;3. Důsledky pro dnešek&#10;4. Shrnutí k testu"></textarea>
+          </label>
+        </div>
+      </details>
+    </section>
+
+    <!-- PRAVÝ SLOUPEC: VÝSTUPY -->
+    <aside class="output-col" aria-label="Vygenerované prompty a tahák">
+      <div class="sticky-stack">
+        <!-- Doporučení k EN promptu -->
+        <div class="recommendation-box">
+          <strong>Doporučení: Zkopírujte anglický prompt</strong>
+          <p>
+            Českou verzi si projděte pro snadnou kontrolu obsahu. Do pole <em>Custom prompt</em> v Gemini Notebooku ale doporučujeme vložit
+            <strong>anglickou verzi</strong> – model spolehlivěji poslouchá anglické pokyny pro režii, hudbu, rychlost, tón i role mluvčích.
+            Jazyk výsledného audia je v něm přitom výslovně nastaven na <strong id="recSpokenLangLabel">češtinu</strong>.
+          </p>
+        </div>
+
+        <!-- Výstupní karta s přepínačem + vedle sebe -->
+        <div class="card output-card">
+          <div class="output-header">
+            <div class="tabs" role="tablist" aria-label="Zobrazení promptu">
+              <button type="button" class="tab active" data-view="en" role="tab" aria-selected="true">🇬🇧 Anglický (doporučený)</button>
+              <button type="button" class="tab" data-view="cs" role="tab" aria-selected="false">🇨🇿 Český (ke kontrole)</button>
+              <button type="button" class="tab" data-view="both" role="tab" aria-selected="false">Vedle sebe</button>
+            </div>
+            <div class="char-counter" id="charCounter">0 / 10 000 znaků</div>
+          </div>
+
+          <div id="promptEnWrap" class="prompt-block">
+            <div class="prompt-block-head">
+              <span class="badge-rec">Doporučeno ke zkopírování</span>
+              <button type="button" class="btn btn-primary btn-sm" id="copyEnBtn">📋 Kopírovat EN prompt</button>
+            </div>
+            <textarea id="promptEn" readonly aria-label="Anglický prompt"></textarea>
+          </div>
+
+          <div id="promptCsWrap" class="prompt-block hidden">
+            <div class="prompt-block-head">
+              <span class="badge-cs">Česká verze pro vaši kontrolu</span>
+              <button type="button" class="btn btn-secondary btn-sm" id="copyCsBtn">📋 Kopírovat CZ prompt</button>
+            </div>
+            <textarea id="promptCs" readonly aria-label="Český prompt"></textarea>
+          </div>
+
+          <!-- Rychlé opravy, pokud se něco nezdá -->
+          <div class="refine-box">
+            <div class="refine-head">
+              <h3>Něco se vám nezdá? Upravte jedním klikem</h3>
+              <span id="refineFeedback" class="refine-feedback" aria-live="polite"></span>
+            </div>
+            <div id="quickFixes" class="quick-fixes"></div>
+            <div class="custom-fix-row">
+              <input id="customFixInput" type="text" placeholder="Napište, co upravit (např. „méně hudby“, „pomaleji“, „přidat víc vtipu“, vlastní instrukce…)" />
+              <button type="button" id="applyCustomFixBtn" class="btn btn-secondary btn-sm">Upravit prompty</button>
+            </div>
+            <div id="activeFixesWrap" class="active-fixes hidden">
+              <span class="muted">Přidané úpravy:</span>
+              <div id="activeFixesList" class="active-fixes-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tahák pro 6 štítků v Gemini Notebooku -->
+        <div class="card">
+          <div class="card-head compact cheat-head">
+            <div>
+              <h2>Tahák pro štítky v Gemini Notebooku</h2>
+              <p class="muted">Jednotlivé štítky (<em>Try out</em>) nastavte ručně. Celý přehled si můžete zkopírovat najednou jako poznámku:</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="copyCheatSheetBtn">📋 Kopírovat celý tahák</button>
+          </div>
+          <textarea id="cheatSheetBlock" class="cheat-sheet-block" readonly aria-label="Tahák pro štítky v Gemini Notebooku"></textarea>
+        </div>
+
+        <!-- Checklist před generováním -->
+        <div class="card checklist-card">
+          <h2>Checklist před kliknutím na Generate</h2>
+          <ol class="checklist">
+            <li>Vyberte v levém panelu jen ty zdroje, které se týkají dané hodiny (odškrtněte zbytečnosti).</li>
+            <li>Ve <strong>Studio → Audio Overview</strong> zvolte formát <strong>Immersive (beta)</strong>.</li>
+            <li>Nastavte délku na <strong id="checkDuration">10 min</strong> a výstupní jazyk na <strong id="checkLang">čeština</strong>.</li>
+            <li>Vložte <strong>anglický prompt</strong> do pole <em>Custom prompt</em> a zkuste krátké <strong>preview</strong>.</li>
+            <li><em>Poznámka:</em> Živý vstup do rozhovoru (Interactive mode / Join) není pro formát Immersive dostupný.</li>
+          </ol>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      Vše běží přímo v prohlížeči – žádná data se nikam neodesílají. Nastavení se ukládá lokálně do vašeho prohlížeče.
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
