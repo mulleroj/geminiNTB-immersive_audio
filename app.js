@@ -603,7 +603,11 @@
 
     // ----- ENGLISH PROMPT (RECOMMENDED) -----
     const enLines = [];
-    enLines.push(`LANGUAGE REQUIREMENT: The ENTIRE spoken audio output MUST be in ${lang.en}.`);
+    if (isForeign && state.bilingualHelp) {
+      enLines.push(`LANGUAGE REQUIREMENT: The primary spoken audio output MUST be in ${lang.en}, with brief exceptions in Czech only to clarify tricky terms or summarize key takeaways.`);
+    } else {
+      enLines.push(`LANGUAGE REQUIREMENT: The ENTIRE spoken audio output MUST be in ${lang.en}.`);
+    }
     enLines.push("");
     enLines.push("SHOW SETUP (Immersive Audio):");
     enLines.push(`- Format: ${state.chipFormat}`);
@@ -746,7 +750,11 @@
 
     // ----- CZECH PROMPT (FOR VERIFICATION) -----
     const csLines = [];
-    csLines.push(`JAZYK VÝSTUPU: Celý mluvený zvukový pořad MUSÍ být ${lang.csIn}.`);
+    if (isForeign && state.bilingualHelp) {
+      csLines.push(`JAZYK VÝSTUPU: Hlavní mluvený zvukový pořad MUSÍ být ${lang.csIn}, s krátkými výjimkami v češtině pouze pro vysvětlení těžších slov nebo shrnutí hlavních bodů.`);
+    } else {
+      csLines.push(`JAZYK VÝSTUPU: Celý mluvený zvukový pořad MUSÍ být ${lang.csIn}.`);
+    }
     csLines.push("");
     csLines.push("NASTAVENÍ POŘADU (Immersive Audio):");
     csLines.push(`- Formát: ${getOptionLabelCs("format", state.chipFormat)} (${state.chipFormat})`);
